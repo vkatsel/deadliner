@@ -16,7 +16,7 @@
       <a href="index.html" class="brand-link" aria-label="Deadliner Головна">
         <img src="../assets/logo.png" alt="Логотип Deadliner" class="brand-logo" width="44" height="44">
         <span class="brand-title">Deadliner</span>
-        <span class="brand-badge">v2.0</span>
+        <span class="brand-badge">v2.0.0</span>
       </a>
       <nav class="main-nav" id="mainNav" aria-label="Головна навігація">
         <a href="#features" class="nav-link">Можливості</a>
@@ -217,7 +217,7 @@
             </div>
             <h3 class="feature-title">Нативний Google SSO у 1 клік</h3>
             <p class="feature-desc">
-              Підключайте Moodle та розклад KSE без локальних паролів. Запустіть <code style="color: #79c0ff;">deadliner login moodle</code> або <code style="color: #79c0ff;">deadliner login kse</code>, увійдіть через студентський <code style="color: #79c0ff;">@kse.org.ua</code> Google-акаунт у захищеному нативному вікні — і Deadliner автоматично збереже довгоживучий API-токен.
+              Підключайте Moodle та розклад KSE без локальних паролів. Запустіть <code style="color: #79c0ff;">deadliner login moodle --webview</code> або <code style="color: #79c0ff;">deadliner login kse</code>, увійдіть через студентський <code style="color: #79c0ff;">@kse.org.ua</code> Google-акаунт у захищеному нативному вікні — і Deadliner автоматично збереже довгоживучий API-токен.
             </p>
             <div class="feature-meta">
               <span>SSO для Moodle та KSE</span>
@@ -282,13 +282,19 @@
             <div class="step-num">1</div>
             <div class="step-body">
               <div class="step-header">
-                <h3 class="step-title">Встановлення з репозиторію</h3>
+                <h3 class="step-title">Встановлення у віртуальне середовище</h3>
                 <span class="badge-tag badge-sage">Python 3.10+</span>
               </div>
-              <p class="step-desc">Склонуйте репозиторій та встановіть пакет у середовище:</p>
+              <p class="step-desc">Склонуйте репозиторій та встановіть пакет у чисте <code>.venv</code> (без конфліктів PEP 668 та системного <code>PATH</code>):</p>
+              <p style="margin: 0.4rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Windows (PowerShell):</p>
               <div class="code-box">
-                <code>git clone https://github.com/vkatsel/deadliner.git &amp;&amp; cd deadliner &amp;&amp; pip install -e .</code>
-                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git && cd deadliner && pip install -e .')">Скопіювати</button>
+                <code>git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\.venv\Scripts\Activate.ps1; python -m pip install -e .</code>
+                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1; python -m pip install -e .')">Скопіювати</button>
+              </div>
+              <p style="margin: 0.65rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">macOS / Linux (bash / zsh):</p>
+              <div class="code-box">
+                <code>git clone https://github.com/vkatsel/deadliner.git &amp;&amp; cd deadliner &amp;&amp; python3 -m venv .venv &amp;&amp; source .venv/bin/activate &amp;&amp; python -m pip install -e .</code>
+                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git && cd deadliner && python3 -m venv .venv && source .venv/bin/activate && python -m pip install -e .')">Скопіювати</button>
               </div>
               <div class="install-alt-wrap">
                 <span class="or-separator">АБО</span>
@@ -306,18 +312,18 @@
             <div class="step-num">2</div>
             <div class="step-body">
               <div class="step-header">
-                <h3 class="step-title">Перший запуск та автоналаштування PATH</h3>
+                <h3 class="step-title">Перший запуск, PATH та підключення акаунтів</h3>
                 <span class="badge-tag badge-peacock">Без клопоту</span>
               </div>
               <p class="step-desc">
-                За замовчуванням <code>pip</code> встановлює консольні утиліти у внутрішній каталог скриптів Python, який часто відсутній у системній змінній <code>PATH</code>. При першому запуску виконайте команду напряму через модуль Python:
+                Запустіть Deadliner в активованому <code>.venv</code>. При першому запуску програма запропонує автододавання в <code>PATH</code> і відкриє інтерактивне меню (оберіть <strong>Пункт 7</strong> для входу в Moodle, Google та KSE, або запустіть <code>deadliner gui</code> для десктопного інтерфейсу):
               </p>
               <div class="code-box">
                 <code>python -m deadliner</code>
                 <button class="btn-copy" onclick="copyCode(this, 'python -m deadliner')">Скопіювати</button>
               </div>
               <p style="margin-top: 0.6rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
-                <span style="color: #33b679; font-weight: 600;">✓ Автоналаштування в 1 клік:</span> Deadliner автоматично помітить відсутність у <code>PATH</code> та запропонує додати себе до системних шляхів. Після підтвердження просто відкрийте новий термінал і вводьте команду <code>deadliner</code> з будь-якого місця!
+                <span style="color: #33b679; font-weight: 600;">✓ Автоналаштування в 1 клік:</span> Підтвердьте додавання в <code>PATH</code> і відкрийте новий термінал — після цього команди <code>deadliner</code> та <code>deadliner gui</code> працюватимуть звідусіль без активації <code>.venv</code>.
               </p>
               <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
                 Потрібно підключити доступ до Google Календаря та Classroom? Скористайтеся нашою 3-хвилинною 
@@ -334,7 +340,7 @@
                 <h3 class="step-title">Повна синхронізація однією командою</h3>
                 <span class="badge-tag badge-tomato">Дедлайни + Розклад</span>
               </div>
-              <p class="step-desc">Миттєво надішліть усі дедлайни та розклад KSE до Google Календаря:</p>
+              <p class="step-desc">Після підключення акаунтів (Пункт 7) миттєво надішліть усі дедлайни та розклад KSE до Google Календаря:</p>
               <div class="code-box">
                 <code>deadliner sync-all</code>
                 <button class="btn-copy" onclick="copyCode(this, 'deadliner sync-all')">Скопіювати</button>
@@ -433,6 +439,11 @@
               <div class="term-opt" data-opt="8" onclick="selectOption('8')">
                 <span class="num">8.</span>
                 <span class="text">Вихід</span>
+              </div>
+              <div class="term-opt" data-opt="0" onclick="selectOption('0')">
+                <span class="num">0.</span>
+                <span class="text">Запустити Desktop GUI Workspace</span>
+                <span class="badge-dim">[Нативне вікно]</span>
               </div>
 
               <div style="margin-top: 1rem; color: #58a6ff;">Оберіть пункт [1-8]: <span id="term-input-cursor">_</span></div>
@@ -603,14 +614,20 @@
       "7": {
         badge: "ОПЦІЯ 7 З 8",
         title: "Вхід / Налаштування сервісів",
-        desc: "Керування токенами автентифікації: нативний Google SSO WebView для Moodle (teaching.kse.org.ua) і розкладу KSE (schedule.kse.ua), а також OAuth-вхід для Google Календаря та Classroom.",
-        cmd: "$ deadliner login moodle\n> Відкрито нативне безпечне вікно teaching.kse.org.ua\n> Google SSO успішно пройдено\n> Токен Moodle перевірено! Збережено в ~/.deadliner.json."
+        desc: "Керування токенами автентифікації для Moodle (логін/пароль або нативний Google SSO WebView через --webview), розкладу KSE (schedule.kse.ua), а також OAuth-вхід для Google Календаря та Classroom.",
+        cmd: "$ deadliner login moodle --webview\n> Відкрито нативне безпечне вікно teaching.kse.org.ua\n> Google SSO успішно пройдено\n> Токен Moodle перевірено! Збережено в ~/.deadliner.json."
       },
       "8": {
         badge: "ОПЦІЯ 8 З 8",
         title: "Вихід",
         desc: "Безпечно закриває інтерактивне меню, зберігаючи всі фонові завдання та кешовані налаштування.",
         cmd: "$ deadliner menu\n> Вибір: 8\n> До побачення!"
+      },
+      "0": {
+        badge: "ОПЦІЯ 0 • DESKTOP GUI",
+        title: "Запустити Desktop GUI Workspace",
+        desc: "Відкриває нативний двомовний (EN/UA) десктопний застосунок на PyWebView для перегляду дедлайнів, розкладу KSE, налаштування сервісів та синхронізації в 1 клік.",
+        cmd: "$ deadliner gui\n> Запуск Deadliner — Academic Command Workspace (PyWebView)..."
       }
     };
 

@@ -45,3 +45,7 @@ cursor_plan.md
 
 # Linting/Formatting
 .ruff_cache/
+
+# Local Windows launcher scripts
+deadliner.bat
+run_deadliner.bat
