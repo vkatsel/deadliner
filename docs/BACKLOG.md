@@ -1,6 +1,6 @@
 # Deadliner Product Backlog & Engineering Roadmap
 
-_Last Updated: 2026-11-19_  
+_Last Updated: 2026-12-14_  
 _Current Milestone: Deadliner v2.0_  
 _Total Automated Tests: 202 passing_
 
@@ -43,9 +43,15 @@ _Total Automated Tests: 202 passing_
 
 ## 📋 3. Future Backlog (v2.1+)
 
+### 🔥 P0 — Top Priority: Standalone Binaries (Zero-Python Distribution)
+
+- [ ] **Pre-Compiled Standalone Executables (`Deadliner.exe` / macOS / Linux):**
+  - **Why P0:** Eliminates Python installation, `venv`, `PATH`, `tzdata`, and `pywebview` setup friction for non-technical students ("download & double-click").
+  - **Scope:** Bundle Deadliner (`cli` + native PyWebView `gui`, `src/deadliner/ui/`, `assets/logo.png`, and `tzdata`) via PyInstaller / Nuitka into standalone executables (`Deadliner.exe` for Windows, `deadliner` for Linux/macOS).
+  - **Automation:** Add a GitHub Actions release workflow that builds and attaches OS binaries automatically to every GitHub Release (`v2.1.0+`) and update Quickstart in `README.md` / landing pages to make binary download the #1 recommended path.
+
 ### 📦 Distribution & Packaging
 
-- [ ] **Pre Compiled Binaries:** Create `deadliner.exe` and `deadliner` standalone executables for Windows and Linux.
 - [ ] **PyPI Official Release:** Configure `twine` and GitHub Actions workflow to publish official releases to PyPI (`pip install deadliner`).
 - [ ] **Automated Version Update Check:** Lightweight version check (`deadliner update` or startup notification if newer GitHub release is available).
 
