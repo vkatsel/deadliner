@@ -42,117 +42,67 @@ Students often navigate fragmented platforms: **Moodle LMS** for assignments, **
 
 ---
 
-## 📋 Prerequisites
+## 🚀 Quickstart (3 Steps)
 
-Before installing, make sure you have:
+**Requirement:** [Python 3.10+](https://www.python.org/downloads/) *(on Windows, check **"Add python.exe to PATH"** during installation)*.
 
-1. **Python 3.10 or newer** — download from [python.org/downloads](https://www.python.org/downloads/).
-   - **Windows:** During installation, check **"Add python.exe to PATH"**. Verify in PowerShell with `python --version`.
-   - **macOS / Linux:** Verify in terminal with `python3 --version`.
-2. **Git** *(optional)* — required only if cloning via `git clone` or installing via `git+https://...`. Otherwise, download and unzip the source archive from [GitHub Releases](https://github.com/vkatsel/deadliner/releases/latest).
-3. **WebView Runtime** *(only for `deadliner gui` and `--webview` SSO)*:
-   - **Windows 10/11:** Microsoft Edge WebView2 is pre-installed.
-   - **macOS:** Built-in WebKit is used automatically.
-   - **Linux:** Install GTK/WebKitGTK bindings (e.g., on Ubuntu/Debian: `sudo apt install python3-gi gir1.2-webkit2-4.1`).
+### Step 1 — Download & Install
 
----
+Open your terminal and copy-paste the block for your OS:
 
-## 🚀 Quickstart & Installation
-
-> [!TIP]
-> **Using a virtual environment (`.venv`) is strongly recommended.**
-> It works identically on Windows, macOS, and Linux, installs all dependencies cleanly (`requests`, `google-auth`, `pywebview`, etc.), and avoids macOS/Linux PEP 668 (`externally-managed-environment`) errors.
-
-### Option A: Standard Python `venv` (Recommended)
-
-*Already cloned or unzipped the repository on your machine? Skip `git clone` and start from `cd deadliner`.*
-
-#### Windows (PowerShell)
-
+**Windows (PowerShell or CMD):**
 ```powershell
 git clone https://github.com/vkatsel/deadliner.git
 cd deadliner
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e .
+.\.venv\Scripts\python.exe -m pip install -e .
 ```
 
-> **PowerShell blocked `Activate.ps1`?** Run once:
-> ```powershell
-> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-> ```
-> Or skip activation completely and invoke Deadliner directly via `.\.venv\Scripts\python.exe -m deadliner`.
-
-#### macOS / Linux (bash / zsh)
-
+**macOS / Linux:**
 ```bash
 git clone https://github.com/vkatsel/deadliner.git
 cd deadliner
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
+.venv/bin/python -m pip install -e .
+```
+
+<details>
+<summary>Already have the folder, or prefer <code>uv</code> / <code>pipx</code>?</summary>
+
+- **Already downloaded / unzipped the project?** Skip `git clone` and run the remaining 3 lines inside your `deadliner` folder.
+- **Using `uv`:** `uv sync` then `uv run deadliner` *(or globally: `uv tool install git+https://github.com/vkatsel/deadliner.git`)*.
+- **Using `pipx`:** `pipx install git+https://github.com/vkatsel/deadliner.git`.
+- **Linux GUI (`deadliner gui` / `--webview`):** install WebKitGTK bindings if missing (`sudo apt install python3-gi gir1.2-webkit2-4.1`).
+
+</details>
+
+---
+
+### Step 2 — First Launch (Auto-PATH Setup)
+
+Run Deadliner once:
+
+- **Windows:** `.\.venv\Scripts\python.exe -m deadliner`
+- **macOS / Linux:** `.venv/bin/python -m deadliner`
+
+When prompted **`Add 'deadliner' to PATH automatically? [Y/n]:`**, press **Enter**.
+Open a new terminal window — from now on, you only need one command from anywhere:
+
+```bash
+deadliner          # Interactive CLI menu
+deadliner gui      # Native Desktop GUI window
 ```
 
 ---
 
-### Option B: Alternatives (`uv` or Direct Git Install)
+### Step 3 — Connect Accounts & Sync
 
-- **Using [`uv`](https://docs.astral.sh/uv/):**
-  ```bash
-  # From inside the cloned repository (uses uv.lock)
-  uv sync
-  uv run deadliner
-  ```
-  Or install as a standalone global CLI tool via `uv`:
-  ```bash
-  uv tool install git+https://github.com/vkatsel/deadliner.git
-  ```
+In the menu that opens:
+1. Press **`7`** to connect **Moodle**, **Google Calendar**, and **KSE Schedule** *(see the 3-minute [Google Setup Guide](https://vkatsel.github.io/deadliner/google_setup_guide.html) / [Українською](https://vkatsel.github.io/deadliner/uk/google_setup_guide.html))*.
+2. Press **`5`** (**Sync Everything**) — or run `deadliner sync-all` anytime.
 
-- **Direct install from GitHub without cloning** *(inside an activated virtual environment or via `pipx`)*:
-  ```bash
-  # With pipx (creates an isolated venv and adds `deadliner` to PATH automatically)
-  pipx install git+https://github.com/vkatsel/deadliner.git
-
-  # Or inside an already-activated venv
-  python -m pip install git+https://github.com/vkatsel/deadliner.git
-  ```
-
----
-
-### 2. First Launch & Global `PATH` Setup
-
-While your `.venv` is activated, you can run `deadliner` immediately:
-
-```bash
-deadliner          # Open the interactive CLI menu
-deadliner gui      # Open the native Desktop GUI Workspace
-```
-
-If you want to type `deadliner` from **any** new terminal without activating `.venv` first, launch once via Python:
-
-```bash
-python -m deadliner
-```
-
-On first launch, Deadliner detects if its executable is missing from your system `PATH` and offers a 1-click setup prompt:
-
-```text
-==========================================================
-  💡 Deadliner is not in your system PATH yet.
-==========================================================
-  Adding it allows you to type 'deadliner' from any terminal,
-  without needing 'python -m deadliner'.
-==========================================================
-  Add 'deadliner' to PATH automatically? [Y/n]:
-```
-
-Press **Enter** (`Y`):
-- **Windows:** Permanently appends the Scripts directory (`.venv\Scripts` or Python's `Scripts\`) to `HKCU\Environment\Path` and broadcasts `WM_SETTINGCHANGE`.
-- **macOS / Linux:** Appends the `export PATH=...` entry to `~/.bashrc` and/or `~/.zshrc`.
-
-**Open a new terminal window** (or run `source ~/.bashrc` / `source ~/.zshrc` on Unix), then run `deadliner` from anywhere:
+<details>
+<summary>Preview of the interactive menu</summary>
 
 ```text
 ==========================================================
@@ -177,6 +127,8 @@ Press **Enter** (`Y`):
 ==========================================================
 Select an option [1-8]:
 ```
+
+</details>
 
 ---
 

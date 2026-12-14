@@ -285,16 +285,16 @@
                 <h3 class="step-title">Встановлення у віртуальне середовище</h3>
                 <span class="badge-tag badge-sage">Python 3.10+</span>
               </div>
-              <p class="step-desc">Склонуйте репозиторій та встановіть пакет у чисте <code>.venv</code> (без конфліктів PEP 668 та системного <code>PATH</code>):</p>
+              <p class="step-desc">Скопіюйте один рядок для вашої ОС (активувати <code>.venv</code> вручну не потрібно):</p>
               <p style="margin: 0.4rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Windows (PowerShell):</p>
               <div class="code-box">
-                <code>git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\.venv\Scripts\Activate.ps1; python -m pip install -e .</code>
-                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1; python -m pip install -e .')">Скопіювати</button>
+                <code>git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -e .</code>
+                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\\.venv\\Scripts\\python.exe -m pip install -e .')">Скопіювати</button>
               </div>
-              <p style="margin: 0.65rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">macOS / Linux (bash / zsh):</p>
+              <p style="margin: 0.65rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">macOS / Linux:</p>
               <div class="code-box">
-                <code>git clone https://github.com/vkatsel/deadliner.git &amp;&amp; cd deadliner &amp;&amp; python3 -m venv .venv &amp;&amp; source .venv/bin/activate &amp;&amp; python -m pip install -e .</code>
-                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git && cd deadliner && python3 -m venv .venv && source .venv/bin/activate && python -m pip install -e .')">Скопіювати</button>
+                <code>git clone https://github.com/vkatsel/deadliner.git &amp;&amp; cd deadliner &amp;&amp; python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install -e .</code>
+                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git && cd deadliner && python3 -m venv .venv && .venv/bin/python -m pip install -e .')">Скопіювати</button>
               </div>
               <div class="install-alt-wrap">
                 <span class="or-separator">АБО</span>
@@ -312,18 +312,24 @@
             <div class="step-num">2</div>
             <div class="step-body">
               <div class="step-header">
-                <h3 class="step-title">Перший запуск, PATH та підключення акаунтів</h3>
+                <h3 class="step-title">Перший запуск та підключення акаунтів</h3>
                 <span class="badge-tag badge-peacock">Без клопоту</span>
               </div>
               <p class="step-desc">
-                Запустіть Deadliner в активованому <code>.venv</code>. При першому запуску програма запропонує автододавання в <code>PATH</code> і відкриє інтерактивне меню (оберіть <strong>Пункт 7</strong> для входу в Moodle, Google та KSE, або запустіть <code>deadliner gui</code> для десктопного інтерфейсу):
+                Запустіть один раз, щоб додати <code>deadliner</code> у <code>PATH</code> і відкрити меню (оберіть <strong>Пункт 7</strong> для входу):
               </p>
+              <p style="margin: 0.4rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Windows:</p>
               <div class="code-box">
-                <code>python -m deadliner</code>
-                <button class="btn-copy" onclick="copyCode(this, 'python -m deadliner')">Скопіювати</button>
+                <code>.\.venv\Scripts\python.exe -m deadliner</code>
+                <button class="btn-copy" onclick="copyCode(this, '.\\.venv\\Scripts\\python.exe -m deadliner')">Скопіювати</button>
+              </div>
+              <p style="margin: 0.65rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">macOS / Linux:</p>
+              <div class="code-box">
+                <code>.venv/bin/python -m deadliner</code>
+                <button class="btn-copy" onclick="copyCode(this, '.venv/bin/python -m deadliner')">Скопіювати</button>
               </div>
               <p style="margin-top: 0.6rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
-                <span style="color: #33b679; font-weight: 600;">✓ Автоналаштування в 1 клік:</span> Підтвердьте додавання в <code>PATH</code> і відкрийте новий термінал — після цього команди <code>deadliner</code> та <code>deadliner gui</code> працюватимуть звідусіль без активації <code>.venv</code>.
+                <span style="color: #33b679; font-weight: 600;">✓ Автоналаштування в 1 клік:</span> Натисніть <strong>Enter</strong> у запиті про <code>PATH</code>, відкрийте новий термінал — і вводьте <code>deadliner</code> або <code>deadliner gui</code> звідусіль!
               </p>
               <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
                 Потрібно підключити доступ до Google Календаря та Classroom? Скористайтеся нашою 3-хвилинною 

@@ -285,16 +285,16 @@
                 <h3 class="step-title">Install in a Virtual Environment</h3>
                 <span class="badge-tag badge-sage">Python 3.10+</span>
               </div>
-              <p class="step-desc">Clone the repository and install inside a clean <code>.venv</code> (avoids PEP 668 &amp; PATH conflicts):</p>
+              <p class="step-desc">Copy-paste the single line for your OS (no manual venv activation needed):</p>
               <p style="margin: 0.4rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Windows (PowerShell):</p>
               <div class="code-box">
-                <code>git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\.venv\Scripts\Activate.ps1; python -m pip install -e .</code>
-                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1; python -m pip install -e .')">Copy</button>
+                <code>git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -e .</code>
+                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git; cd deadliner; python -m venv .venv; .\\.venv\\Scripts\\python.exe -m pip install -e .')">Copy</button>
               </div>
-              <p style="margin: 0.65rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">macOS / Linux (bash / zsh):</p>
+              <p style="margin: 0.65rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">macOS / Linux:</p>
               <div class="code-box">
-                <code>git clone https://github.com/vkatsel/deadliner.git &amp;&amp; cd deadliner &amp;&amp; python3 -m venv .venv &amp;&amp; source .venv/bin/activate &amp;&amp; python -m pip install -e .</code>
-                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git && cd deadliner && python3 -m venv .venv && source .venv/bin/activate && python -m pip install -e .')">Copy</button>
+                <code>git clone https://github.com/vkatsel/deadliner.git &amp;&amp; cd deadliner &amp;&amp; python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install -e .</code>
+                <button class="btn-copy" onclick="copyCode(this, 'git clone https://github.com/vkatsel/deadliner.git && cd deadliner && python3 -m venv .venv && .venv/bin/python -m pip install -e .')">Copy</button>
               </div>
               <div class="install-alt-wrap">
                 <span class="or-separator">OR</span>
@@ -312,18 +312,24 @@
             <div class="step-num">2</div>
             <div class="step-body">
               <div class="step-header">
-                <h3 class="step-title">First Launch, Auto-PATH &amp; Connect Accounts</h3>
+                <h3 class="step-title">First Launch &amp; Connect Accounts</h3>
                 <span class="badge-tag badge-peacock">Zero-Friction</span>
               </div>
               <p class="step-desc">
-                Launch Deadliner inside your activated <code>.venv</code>. On first run, it offers 1-click <code>PATH</code> registration and opens the interactive menu (choose <strong>Option 7</strong> to connect Moodle, Google, and KSE, or run <code>deadliner gui</code> for the native desktop workspace):
+                Run once to register <code>deadliner</code> in your <code>PATH</code> and open the menu (choose <strong>Option 7</strong> to sign in):
               </p>
+              <p style="margin: 0.4rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Windows:</p>
               <div class="code-box">
-                <code>python -m deadliner</code>
-                <button class="btn-copy" onclick="copyCode(this, 'python -m deadliner')">Copy</button>
+                <code>.\.venv\Scripts\python.exe -m deadliner</code>
+                <button class="btn-copy" onclick="copyCode(this, '.\\.venv\\Scripts\\python.exe -m deadliner')">Copy</button>
+              </div>
+              <p style="margin: 0.65rem 0 0.25rem; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">macOS / Linux:</p>
+              <div class="code-box">
+                <code>.venv/bin/python -m deadliner</code>
+                <button class="btn-copy" onclick="copyCode(this, '.venv/bin/python -m deadliner')">Copy</button>
               </div>
               <p style="margin-top: 0.6rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
-                <span style="color: #33b679; font-weight: 600;">✓ 1-Click Auto Setup:</span> Accept the <code>PATH</code> prompt and open a new terminal to run <code>deadliner</code> or <code>deadliner gui</code> from anywhere without activating <code>.venv</code> first.
+                <span style="color: #33b679; font-weight: 600;">✓ 1-Click Auto Setup:</span> Press <strong>Enter</strong> on the <code>PATH</code> prompt, open a new terminal, and type <code>deadliner</code> or <code>deadliner gui</code> from anywhere!
               </p>
               <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
                 Need to set up Google Calendar &amp; Classroom access? Follow our 3-minute 
