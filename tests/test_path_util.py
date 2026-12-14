@@ -16,6 +16,23 @@ def test_is_on_path_false(monkeypatch):
     assert path_util.is_on_path() is False
 
 
+def test_is_on_path_windows_ignores_temporary_venv_path(monkeypatch, tmp_path):
+    """Activated .venv PATH should not count as persistently on Windows User PATH."""
+    monkeypatch.setattr("platform.system", lambda: "Windows")
+    venv_scripts = tmp_path / ".venv" / "Scripts"
+    venv_scripts.mkdir(parents=True)
+    fake_exe = venv_scripts / "deadliner.exe"
+    fake_exe.write_text("")
+
+    monkeypatch.setattr("shutil.which", lambda cmd: str(fake_exe))
+    monkeypatch.setattr(path_util, "_get_windows_persistent_path_dirs", lambda: [tmp_path / "OtherBin"])
+    assert path_util.is_on_path() is False
+
+    # Once actually added to persistent Registry PATH, it returns True
+    monkeypatch.setattr(path_util, "_get_windows_persistent_path_dirs", lambda: [venv_scripts.resolve()])
+    assert path_util.is_on_path() is True
+
+
 def test_find_deadliner_executable_via_which(monkeypatch, tmp_path):
     fake_exe = tmp_path / "deadliner.exe"
     fake_exe.write_text("")

@@ -140,10 +140,11 @@ Configure all services in one place via `deadliner menu` &rarr; **Option 7** (or
 ```bash
 deadliner login moodle
 ```
-- **Default (`--credentials`):** Enter your Moodle URL (`https://teaching.kse.org.ua` by default), your Moodle **username** (e.g. `vkatsel` — **not** your full `@kse.org.ua` email), and your local Moodle password. Deadliner authenticates via `POST /login/token.php` and saves your `moodle_mobile_app` token locally to `~/.deadliner.json`.
+- **Default (Native SSO + 2FA WebView):** Opens a secure native window to `https://teaching.kse.org.ua`. Sign in with your `@kse.org.ua` Google account and complete 2FA (authenticator code) if prompted — Deadliner waits for 2FA to finish, captures your long-lived Moodle Security Key (`wstoken`), and saves it locally to `~/.deadliner.json` (no repeated 2FA prompts on future syncs).
 - **Alternative login modes:**
-  - `deadliner login moodle --webview` (`--clean` to reset cached browser profile) — open native Google SSO WebView.
+  - `deadliner login moodle --clean` — reset cached browser profile and start a fresh SSO/2FA login.
   - `deadliner login moodle --manual` — paste a Moodle Security Key directly from `/user/managetoken.php`.
+  - `deadliner login moodle --credentials` — legacy username/password login via `POST /login/token.php`.
   - `deadliner login moodle --url https://your.moodle.edu` — connect a custom Moodle portal.
 
 ### 2. Google OAuth (Calendar & Classroom)
@@ -195,7 +196,7 @@ deadliner sync-all
 | `deadliner cron status` | Check status of the background scheduler and next run time |
 | `deadliner cron disable` | Remove background sync task |
 | `deadliner logs` (or `deadliner cron logs`) | View recent auto-sync execution logs (`~/.deadliner/sync.log`) |
-| `deadliner login moodle [--webview\|--clean\|--manual\|--credentials\|--url URL]` | Connect Moodle via credentials (default), Google SSO WebView, or Security Key |
+| `deadliner login moodle [--clean\|--manual\|--credentials\|--url URL]` | Connect Moodle via native SSO + 2FA WebView (default), Security Key, or legacy password |
 | `deadliner login google [--client-secrets PATH]` | Authenticate Google Calendar & Classroom via OAuth2 |
 | `deadliner login kse [--clean\|--clipboard\|--manual]` | Connect KSE schedule account via WebView, clipboard, or manual token |
 | `deadliner setup-path` | Permanently add `deadliner` to user `PATH` (Windows / Linux / macOS) |

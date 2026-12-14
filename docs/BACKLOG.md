@@ -50,6 +50,15 @@ _Total Automated Tests: 202 passing_
   - **Scope:** Bundle Deadliner (`cli` + native PyWebView `gui`, `src/deadliner/ui/`, `assets/logo.png`, and `tzdata`) via PyInstaller / Nuitka into standalone executables (`Deadliner.exe` for Windows, `deadliner` for Linux/macOS).
   - **Automation:** Add a GitHub Actions release workflow that builds and attaches OS binaries automatically to every GitHub Release (`v2.1.0+`) and update Quickstart in `README.md` / landing pages to make binary download the #1 recommended path.
 
+### 🧹 P1 — Architecture & Codebase Refactoring (De-Monolith)
+
+- [ ] **Break Down Monolithic Modules (>500–1300 LOC):**
+  - `src/deadliner/cli.py` (~1,083 LOC) → split into `cli/parser.py`, `cli/menu.py`, `cli/commands/` (`deadlines.py`, `schedule.py`, `cron.py`, `auth.py`).
+  - `src/deadliner/gui_bridge.py` (~965 LOC) → split into domain controllers/handlers (`deadlines`, `schedule`, `auth`, `settings`) instead of one giant API class.
+  - `src/deadliner/kse_auth.py` (~804 LOC) & `src/deadliner/auth.py` (~560 LOC) → extract shared WebView/EdgeWebView2 bootstrap into `webview_util.py` and separate token storage, API verification, and interactive UI flows.
+  - `src/deadliner/ui/app.js` (~1,372 LOC) & `styles.css` (~1,255 LOC) → modularize into ES modules / component stylesheets.
+- [ ] **Lint & Strict Typing Hygiene:** Resolve all remaining `ruff check` warnings (`E402`, `E501`, `F401`, `F541`) and enforce clean `ruff check` + `ruff format --check` in CI.
+
 ### 📦 Distribution & Packaging
 
 - [ ] **PyPI Official Release:** Configure `twine` and GitHub Actions workflow to publish official releases to PyPI (`pip install deadliner`).

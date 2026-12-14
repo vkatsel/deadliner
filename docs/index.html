@@ -217,7 +217,7 @@
             </div>
             <h3 class="feature-title">Native 1-Click Google SSO</h3>
             <p class="feature-desc">
-              Connect both Moodle and KSE Schedule effortlessly without local passwords. Run <code style="color: #79c0ff;">deadliner login moodle --webview</code> or <code style="color: #79c0ff;">deadliner login kse</code>, sign in with your <code style="color: #79c0ff;">@kse.org.ua</code> Google account in the secure native window, and Deadliner automatically captures your long-lived API token.
+              Connect both Moodle and KSE Schedule effortlessly without local passwords. Run <code style="color: #79c0ff;">deadliner login moodle</code> or <code style="color: #79c0ff;">deadliner login kse</code>, sign in with your <code style="color: #79c0ff;">@kse.org.ua</code> Google account (plus 2FA if prompted) in the secure native window, and Deadliner automatically captures your long-lived API token.
             </p>
             <div class="feature-meta">
               <span>Moodle &amp; KSE Schedule SSO</span>
@@ -620,8 +620,8 @@
       "7": {
         badge: "OPTION 7 OF 8",
         title: "Login / Configure Services",
-        desc: "Manage authentication tokens for Moodle (credentials or native Google SSO WebView via --webview), KSE Schedule (schedule.kse.ua), and Google Calendar & Classroom OAuth.",
-        cmd: "$ deadliner login moodle --webview\n> Native secure window opened to teaching.kse.org.ua\n> Google SSO completed in native window\n> Moodle token verified! Saved to ~/.deadliner.json."
+        desc: "Manage authentication tokens for Moodle (native Google SSO + 2FA WebView), KSE Schedule (schedule.kse.ua), and Google Calendar & Classroom OAuth.",
+        cmd: "$ deadliner login moodle\n> Native secure window opened to teaching.kse.org.ua\n> Google SSO + 2FA completed in native window\n> Moodle token verified! Saved to ~/.deadliner.json."
       },
       "8": {
         badge: "OPTION 8 OF 8",

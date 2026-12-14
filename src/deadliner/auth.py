@@ -25,6 +25,32 @@ logger = logging.getLogger(__name__)
 CONFIG_PATH = Path.home() / ".deadliner.json"
 DEFAULT_MOODLE_URL = "https://teaching.kse.org.ua"
 MOODLE_TOKEN_RE = re.compile(r"\b([0-9a-fA-F]{32})\b")
+MOODLE_AUTH_PATH_MARKERS = (
+    "/login/",
+    "/admin/tool/mfa/",
+    "/mfa/",
+    "/2fa/",
+    "/totp/",
+    "/auth/",
+    "/policy/",
+)
+_MFA_DOM_JS = (
+    "Boolean("
+    "document.querySelector("
+    "'form[action*=\"mfa\" i], form[action*=\"2fa\" i], form[action*=\"totp\" i], "
+    "input[name*=\"verification\" i], input[name*=\"totp\" i], input[name*=\"passcode\" i], "
+    "input[name*=\"otp\" i], input[autocomplete=\"one-time-code\"]'"
+    ")"
+    ")"
+)
+
+
+def is_moodle_auth_in_progress(url: str, has_mfa_form: bool = False) -> bool:
+    """Return True if the WebView is on a Moodle login, 2FA/MFA, or policy step."""
+    if has_mfa_form:
+        return True
+    path = (urlparse(url or "").path or "").lower()
+    return any(marker in path for marker in MOODLE_AUTH_PATH_MARKERS)
 
 
 def authenticate_moodle_credentials(base_url: str, username: str, password: str) -> str:
@@ -252,7 +278,7 @@ def verify_moodle_token(base_url: str, token: str) -> tuple[bool, str]:
 
 def login_moodle_webview(
     base_url: str = DEFAULT_MOODLE_URL,
-    timeout: int = 180,
+    timeout: int = 120,
     clean: bool = False,
 ) -> str | None:
     """Open an interactive native WebView window for Moodle Google SSO and capture the long-lived wstoken.
@@ -319,13 +345,18 @@ def login_moodle_webview(
         pass
 
     managetoken_url = f"{norm_url}/user/managetoken.php"
+    passport = secrets.token_hex(8)
+    launch_url = (
+        f"{norm_url}/admin/tool/mobile/launch.php"
+        f"?service=moodle_mobile_app&passport={passport}&urlscheme=moodlemobile"
+    )
 
     print("\n" + "=" * 68)
-    print("  🔑 Moodle LMS — Native Google SSO Login")
+    print("  🔑 Moodle LMS — Native SSO & 2FA Login")
     print("=" * 68)
     print(f"Opening secure browser window for {norm_url}...")
-    print("👉 Sign in with your @kse.org.ua Google account in the window.")
-    print("⚡ Deadliner will automatically capture your Moodle Security Key and close.")
+    print("👉 Sign in with your @kse.org.ua Google account and complete 2FA if prompted.")
+    print("⚡ Deadliner will wait until 2FA finishes, capture your Moodle Security Key, and close.")
     print("=" * 68 + "\n")
 
     def _poll_moodle_token(window: webview.Window) -> None:
@@ -333,7 +364,7 @@ def login_moodle_webview(
             time.sleep(min(0.6, timeout))
         start_t = time.time()
         redirected_to_keys = False
-        empty_keys_checks = 0
+        tried_launch = False
 
         while not is_done.is_set() and time.time() - start_t < timeout:
             try:
@@ -349,8 +380,12 @@ def login_moodle_webview(
 
                 cur_host = (urlparse(cur_url).hostname or "").lower()
                 if moodle_host and cur_host == moodle_host:
+                    has_mfa_form = bool(window.evaluate_js(_MFA_DOM_JS))
+                    # Never interrupt login, 2FA/MFA verification, or site policy screens
+                    if is_moodle_auth_in_progress(cur_url, has_mfa_form=has_mfa_form):
+                        pass
                     # 2. Directly on /user/managetoken.php -> extract Moodle mobile web service key
-                    if "/user/managetoken.php" in lower_url:
+                    elif "/user/managetoken.php" in lower_url:
                         html = window.evaluate_js(
                             "document.documentElement ? document.documentElement.outerHTML : ''"
                         )
@@ -360,26 +395,17 @@ def login_moodle_webview(
                                 _finish_with_token(tok)
                                 return
 
-                        ready_and_logged_in = window.evaluate_js(
-                            "Boolean(document.readyState === 'complete' && window.M && window.M.cfg && window.M.cfg.sesskey)"
-                        )
-                        if ready_and_logged_in:
-                            empty_keys_checks += 1
-                            if empty_keys_checks >= 3:
-                                print(
-                                    f"Moodle Mobile Web Services appear to be disabled on {norm_url} "
-                                    "(no Security Keys found on /user/managetoken.php).",
-                                    file=sys.stderr,
-                                )
-                                is_done.set()
-                                try:
-                                    window.destroy()
-                                except Exception:
-                                    pass
-                                return
-
-                    # 3. Logged in on another Moodle page (e.g. /my/ Dashboard because SSO ignored wantsurl)
-                    elif "/login/" not in lower_url and not redirected_to_keys:
+                        # If managetoken.php is loaded but has no mobile token yet,
+                        # trigger Moodle's official mobile launch endpoint to mint one.
+                        if not tried_launch:
+                            ready_and_logged_in = window.evaluate_js(
+                                "Boolean(document.readyState === 'complete' && window.M && window.M.cfg && window.M.cfg.sesskey)"
+                            )
+                            if ready_and_logged_in:
+                                tried_launch = True
+                                window.load_url(launch_url)
+                    # 3. Logged in on another Moodle page (e.g. /my/ Dashboard after SSO + 2FA)
+                    elif "/admin/tool/mobile/launch.php" not in lower_url and not redirected_to_keys:
                         has_sesskey = window.evaluate_js(
                             "Boolean(window.M && window.M.cfg && window.M.cfg.sesskey)"
                         )
@@ -502,15 +528,16 @@ def _login_moodle_credentials_interactive(base_url_arg: str | None = None) -> in
 def _cmd_login_moodle(args: argparse.Namespace | None = None) -> int:
     """Interactively log in to Moodle and save token to config.
 
-    Defaults to POST /login/token.php (Moodle username + local password).
-    Supports --webview / --clean (Google SSO WebView) and --manual (Security Key paste).
+    Defaults to native SSO + 2FA WebView login (captures long-lived wstoken).
+    Supports --credentials (legacy username/password via POST /login/token.php)
+    and --manual (Security Key paste).
     """
-    use_webview = bool(getattr(args, "webview", False)) if args is not None else False
+    use_credentials = bool(getattr(args, "credentials", False)) if args is not None else False
     use_manual = bool(getattr(args, "manual", False)) if args is not None else False
     clean = bool(getattr(args, "clean", False)) if args is not None else False
     raw_url = getattr(args, "url", None) if args is not None else None
 
-    if not use_webview and not use_manual and not clean:
+    if use_credentials:
         return _login_moodle_credentials_interactive(base_url_arg=raw_url)
 
     base_url = normalize_moodle_url(raw_url or "")

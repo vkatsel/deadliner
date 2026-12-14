@@ -19,16 +19,61 @@ except ImportError:
     winreg = None
 
 
+def _get_windows_persistent_path_dirs() -> list[Path]:
+    """Read permanent User and System PATH directories from the Windows Registry."""
+    if not winreg:
+        return []
+
+    raw_entries: list[str] = []
+    reg_locations = [
+        (winreg.HKEY_CURRENT_USER, r"Environment"),
+        (
+            winreg.HKEY_LOCAL_MACHINE,
+            r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment",
+        ),
+    ]
+    for root, subkey in reg_locations:
+        try:
+            key = winreg.OpenKey(root, subkey, 0, winreg.KEY_READ)
+            try:
+                val, _ = winreg.QueryValueEx(key, "Path")
+                if isinstance(val, str) and val.strip():
+                    expanded = os.path.expandvars(val)
+                    raw_entries.extend(p.strip() for p in expanded.split(";") if p.strip())
+            except FileNotFoundError:
+                pass
+            finally:
+                winreg.CloseKey(key)
+        except OSError:
+            continue
+
+    dirs: list[Path] = []
+    for entry in raw_entries:
+        try:
+            dirs.append(Path(entry).resolve())
+        except OSError:
+            dirs.append(Path(entry))
+    return dirs
+
+
 def is_on_path() -> bool:
-    """Check if the `deadliner` executable is currently resolvable in PATH."""
-    exe_name = "deadliner.exe" if platform.system().lower() == "windows" else "deadliner"
+    """Check if the `deadliner` executable is persistently resolvable in PATH."""
+    is_windows = platform.system().lower() == "windows"
+    exe_name = "deadliner.exe" if is_windows else "deadliner"
     found = shutil.which("deadliner") or shutil.which(exe_name)
     if not found:
         return False
 
-    # On Windows, shutil.which checks cwd. Ensure it's in PATH or cwd is in PATH
     try:
         found_path = Path(found).resolve()
+        # On Windows, verify the resolved binary lives in the permanent Registry PATH
+        # (not just a temporary activated .venv PATH or current working directory).
+        if is_windows and winreg is not None and found_path.is_file():
+            persistent_dirs = _get_windows_persistent_path_dirs()
+            if persistent_dirs:
+                found_dir_norm = str(found_path.parent).rstrip("\\/").lower()
+                return any(str(d).rstrip("\\/").lower() == found_dir_norm for d in persistent_dirs)
+
         cwd = Path.cwd().resolve()
         if found_path.parent == cwd:
             env_paths = [Path(d).resolve() for d in os.environ.get("PATH", "").split(os.pathsep) if d.strip()]
@@ -45,19 +90,19 @@ def find_deadliner_executable() -> Path | None:
     """Find the deadliner executable or fallback script location."""
     exe_name = "deadliner.exe" if platform.system().lower() == "windows" else "deadliner"
 
-    found = shutil.which("deadliner") or shutil.which(exe_name)
+    found = shutil.which(exe_name)
     if found:
         return Path(found).resolve()
 
-    # Candidate 1: Python environment Scripts or bin folder
+    # Candidate 1: Current Python environment Scripts or bin folder
     py_dir = Path(sys.executable).resolve().parent
     candidates = [
+        py_dir / exe_name,
+        py_dir / "deadliner",
         py_dir / "Scripts" / exe_name,
         py_dir / "Scripts" / "deadliner",
         py_dir / "bin" / exe_name,
         py_dir / "bin" / "deadliner",
-        py_dir / exe_name,
-        py_dir / "deadliner",
     ]
 
     # Candidate 2: User site-packages bin / Scripts folder
@@ -70,14 +115,17 @@ def find_deadliner_executable() -> Path | None:
     except Exception:
         pass
 
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+
+    fallback_which = shutil.which("deadliner")
+    if fallback_which:
+        return Path(fallback_which).resolve()
+
     # Candidate 3: Current project directory (deadliner.bat / deadliner)
     repo_root = Path(__file__).resolve().parent.parent.parent
-    candidates.extend([
-        repo_root / "deadliner.bat",
-        repo_root / "deadliner",
-    ])
-
-    for cand in candidates:
+    for cand in (repo_root / "deadliner.bat", repo_root / "deadliner"):
         if cand.is_file():
             return cand
 

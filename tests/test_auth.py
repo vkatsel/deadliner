@@ -15,6 +15,7 @@ from deadliner.auth import (
     DEFAULT_MOODLE_URL,
     _cmd_login_moodle,
     extract_moodle_token_from_managetoken_html,
+    is_moodle_auth_in_progress,
     login_moodle_webview,
     normalize_moodle_url,
     parse_moodle_launch_token,
@@ -516,7 +517,7 @@ def test_login_moodle_webview_captures_custom_scheme_token(tmp_path, monkeypatch
 
 @responses.activate
 def test_cmd_login_moodle_default_webview_success(tmp_path, monkeypatch, capsys):
-    """Default `deadliner login moodle` uses WebView SSO, verifies token, and saves config."""
+    """Default `deadliner login moodle` uses WebView SSO + 2FA without needing --webview."""
     test_cfg = tmp_path / ".deadliner.json"
     monkeypatch.setattr(auth, "CONFIG_PATH", test_cfg)
     monkeypatch.setattr(auth, "login_moodle_webview", lambda base_url, clean=False: "1" * 32)
@@ -528,7 +529,7 @@ def test_cmd_login_moodle_default_webview_success(tmp_path, monkeypatch, capsys)
         status=200,
     )
 
-    rc = _cmd_login_moodle(argparse.Namespace(url=None, webview=True, clean=False, manual=False, credentials=False))
+    rc = _cmd_login_moodle(argparse.Namespace(url=None, webview=False, clean=False, manual=False, credentials=False))
     assert rc == 0
 
     out = capsys.readouterr().out
@@ -536,6 +537,141 @@ def test_cmd_login_moodle_default_webview_success(tmp_path, monkeypatch, capsys)
     cfg = json.loads(test_cfg.read_text(encoding="utf-8"))
     assert cfg["moodle_base_url"] == DEFAULT_MOODLE_URL
     assert cfg["moodle_token"] == "1" * 32
+
+
+def test_is_moodle_auth_in_progress_detects_mfa_and_login_pages():
+    """Detects Moodle login, 2FA/MFA, policy paths, and DOM MFA forms."""
+    assert is_moodle_auth_in_progress(f"{DEFAULT_MOODLE_URL}/login/index.php") is True
+    assert is_moodle_auth_in_progress(f"{DEFAULT_MOODLE_URL}/admin/tool/mfa/auth.php") is True
+    assert is_moodle_auth_in_progress(f"{DEFAULT_MOODLE_URL}/auth/oauth2/login.php") is True
+    assert is_moodle_auth_in_progress(f"{DEFAULT_MOODLE_URL}/admin/tool/policy/viewall.php") is True
+    assert is_moodle_auth_in_progress(f"{DEFAULT_MOODLE_URL}/user/managetoken.php", has_mfa_form=True) is True
+
+    assert is_moodle_auth_in_progress(f"{DEFAULT_MOODLE_URL}/my/") is False
+    assert is_moodle_auth_in_progress(f"{DEFAULT_MOODLE_URL}/user/managetoken.php") is False
+
+
+def test_login_moodle_webview_waits_through_2fa_before_capturing_token(tmp_path, monkeypatch):
+    """WebView must not redirect or close during Moodle 2FA (/admin/tool/mfa/auth.php)."""
+    cache_dir = tmp_path / "webview_cache"
+    monkeypatch.setattr(kse_auth, "WEBVIEW_CACHE_DIR", cache_dir)
+    monkeypatch.setattr(kse_auth, "_patch_edgechromium_for_oauth", lambda on_custom_scheme=None: None)
+    monkeypatch.setattr(auth.time, "sleep", lambda _secs: None)
+
+    expected_token = "abcdef1234567890abcdef1234567890"
+    managetoken_html = (
+        f"<table><tr><td>{expected_token}</td><td>Moodle mobile web service</td></tr></table>"
+    )
+    # Simulate: 4 polls on 2FA page -> 1 poll on /my/ -> redirects to /user/managetoken.php -> captures token
+    states = [
+        (f"{DEFAULT_MOODLE_URL}/admin/tool/mfa/auth.php", True, ""),
+        (f"{DEFAULT_MOODLE_URL}/admin/tool/mfa/auth.php", True, ""),
+        (f"{DEFAULT_MOODLE_URL}/admin/tool/mfa/auth.php", True, ""),
+        (f"{DEFAULT_MOODLE_URL}/admin/tool/mfa/auth.php", True, ""),
+        (f"{DEFAULT_MOODLE_URL}/my/", False, ""),
+        (f"{DEFAULT_MOODLE_URL}/user/managetoken.php", False, "<html>loading...</html>"),
+        (f"{DEFAULT_MOODLE_URL}/user/managetoken.php", False, managetoken_html),
+    ]
+    idx = {"i": 0}
+    loaded_urls = []
+    destroyed = []
+
+    class FakeEvents:
+        closed = MagicMock()
+
+    class FakeWindow:
+        events = FakeEvents()
+
+        def get_current_url(self):
+            cur = states[min(idx["i"], len(states) - 1)][0]
+            idx["i"] += 1
+            return cur
+
+        def evaluate_js(self, code):
+            state_idx = max(0, min(idx["i"] - 1, len(states) - 1))
+            _, has_mfa, html = states[state_idx]
+            if "querySelector" in code:
+                return has_mfa
+            if "outerHTML" in code:
+                return html
+            if "readyState" in code:
+                return "loading..." not in html
+            if "sesskey" in code:
+                return True
+            return False
+
+        def load_url(self, url):
+            loaded_urls.append(url)
+
+        def destroy(self):
+            destroyed.append(True)
+
+    fake_webview = types.ModuleType("webview")
+    fake_webview.settings = {}
+    fake_webview.create_window = lambda **kwargs: FakeWindow()
+    fake_webview.start = lambda func, window, **kwargs: func(window)
+    monkeypatch.setitem(sys.modules, "webview", fake_webview)
+
+    tok = login_moodle_webview(base_url=DEFAULT_MOODLE_URL, timeout=10, clean=False)
+    assert tok == expected_token
+    assert loaded_urls == [f"{DEFAULT_MOODLE_URL}/user/managetoken.php"]
+    assert destroyed == [True]
+
+
+def test_login_moodle_webview_mints_token_via_launch_php_when_managetoken_empty(tmp_path, monkeypatch):
+    """When /user/managetoken.php has no key yet, auto-navigates to mobile launch.php to mint one."""
+    cache_dir = tmp_path / "webview_cache"
+    monkeypatch.setattr(kse_auth, "WEBVIEW_CACHE_DIR", cache_dir)
+    registered_cb = {}
+    monkeypatch.setattr(
+        kse_auth,
+        "_patch_edgechromium_for_oauth",
+        lambda on_custom_scheme=None: registered_cb.setdefault("cb", on_custom_scheme),
+    )
+    monkeypatch.setattr(auth.time, "sleep", lambda _secs: None)
+
+    expected_token = "99887766554433221100ffeeddccbbaa"
+    payload = base64.b64encode(f"sig:::{expected_token}".encode("utf-8")).decode("ascii")
+    loaded_urls = []
+    destroyed = []
+
+    class FakeEvents:
+        closed = MagicMock()
+
+    class FakeWindow:
+        events = FakeEvents()
+
+        def get_current_url(self):
+            return f"{DEFAULT_MOODLE_URL}/user/managetoken.php"
+
+        def evaluate_js(self, code):
+            if "querySelector" in code:
+                return False
+            if "outerHTML" in code:
+                return "<html><body><div>Vadym Katsel</div></body></html>"
+            if "readyState" in code or "sesskey" in code:
+                return True
+            return False
+
+        def load_url(self, url):
+            loaded_urls.append(url)
+            if "/admin/tool/mobile/launch.php" in url:
+                registered_cb["cb"](f"moodlemobile://token={payload}")
+
+        def destroy(self):
+            destroyed.append(True)
+
+    fake_webview = types.ModuleType("webview")
+    fake_webview.settings = {}
+    fake_webview.create_window = lambda **kwargs: FakeWindow()
+    fake_webview.start = lambda func, window, **kwargs: func(window)
+    monkeypatch.setitem(sys.modules, "webview", fake_webview)
+
+    tok = login_moodle_webview(base_url=DEFAULT_MOODLE_URL, timeout=10, clean=False)
+    assert tok == expected_token
+    assert len(loaded_urls) == 1
+    assert "/admin/tool/mobile/launch.php?service=moodle_mobile_app" in loaded_urls[0]
+    assert destroyed == [True]
 
 
 @responses.activate

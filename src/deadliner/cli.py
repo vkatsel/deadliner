@@ -1021,7 +1021,7 @@ def main(argv: list[str] | None = None) -> None:
         moodle_login.add_argument(
             "--webview",
             action="store_true",
-            help="open native Google SSO WebView window instead of username/password prompt",
+            help="open native Google SSO / 2FA WebView window (default)",
         )
         moodle_login.add_argument(
             "--clean",
@@ -1036,7 +1036,7 @@ def main(argv: list[str] | None = None) -> None:
         moodle_login.add_argument(
             "--credentials",
             action="store_true",
-            help="use username/password login via POST /login/token.php (default)",
+            help="use legacy username/password login via POST /login/token.php",
         )
         moodle_login.set_defaults(func=_cmd_login_moodle)
 

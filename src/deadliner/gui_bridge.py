@@ -701,11 +701,11 @@ class DeadlinerGuiApi:
             cmd.append("--clean")
 
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=200)
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=140)
         except subprocess.TimeoutExpired:
             return {
                 "ok": False,
-                "error": "Moodle login window timed out after 3 minutes.",
+                "error": "Moodle login window timed out after 2 minutes.",
                 "error_code": "AUTH_TIMEOUT",
                 "hint": "Click 'Sign in via Moodle WebView' to try again, or paste your Security Key token below.",
             }
